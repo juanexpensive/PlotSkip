@@ -4,6 +4,8 @@ Fecha de referencia: 2026-05-19
 
 ## Estado actual
 
+Aviso (2026-12-17): la URL de Railway de abajo ya no responde (404 "Application not found"). Para tener el backend en linea hay que volver a desplegarlo.
+
 - Backend desplegado en Railway
 - URL backend: `https://plotea-production.up.railway.app`
 - Healthcheck OK: `https://plotea-production.up.railway.app/health`
