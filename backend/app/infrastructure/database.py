@@ -26,7 +26,11 @@ def normalize_database_url(database_url: str) -> str:
 
 
 def get_connect_args(database_url: str) -> dict[str, str]:
-    return {"ssl": "require"} if is_asyncpg_url(database_url) else {}
+    if not is_asyncpg_url(database_url):
+        return {}
+    if make_url(database_url).query.get("sslmode") == "disable":
+        return {}
+    return {"ssl": "require"}
 
 
 def init_db(database_url: str) -> None:
