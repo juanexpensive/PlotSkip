@@ -21,7 +21,7 @@ Plotea is my final project for the Higher National Diploma in Multiplatform Appl
 | | |
 | --- | --- |
 | **API** | 65 REST endpoints in FastAPI, fully async |
-| **Tests** | 113 automated API tests with pytest, run against an in-memory database |
+| **Tests** | 114 automated API tests with pytest, run on every push with GitHub Actions |
 | **Database** | PostgreSQL with 16 SQLAlchemy models and 12 Alembic migrations |
 | **Architecture** | Clean Architecture in both the backend and the mobile app |
 | **Integrations** | TMDB (film data), Expo push notifications, Resend (password-reset email) |
@@ -66,6 +66,17 @@ mobile/
 - **Abuse protection.** Rate limits on login, sign-up and password reset.
 - **Fast, isolated tests.** The suite runs the real FastAPI app through an ASGI client against an in-memory SQLite database, so it needs no external services.
 - **Versioned schema.** Every database change goes through an Alembic migration.
+- **Reproducible delivery.** The backend ships as a Docker image, and a GitHub Actions workflow runs the tests and builds that image on every push and pull request.
+
+## Run the API with Docker
+
+No Python or database setup needed. The compose file starts PostgreSQL and the API, and applies the Alembic migrations on startup:
+
+```bash
+docker compose up --build
+```
+
+The API is then on `http://localhost:8000` (interactive docs at `/docs`, health check at `/health`). Set `TMDB_API_KEY` in your shell to enable film search.
 
 ## Run it locally
 
