@@ -80,3 +80,43 @@ Checklist:
 - backend verde antes de push
 - typecheck mobile verde antes de build
 - healthcheck verificado despues del despliegue
+
+## Despliegue en AWS (Lambda + Neon)
+
+El backend se puede desplegar como una funcion Lambda con imagen de contenedor y una URL publica. La base de datos es un Postgres gratuito de Neon. Todo se define en `infra/main.tf`.
+
+Requisitos: cuenta de AWS, AWS CLI con credenciales, Terraform, Docker y una cadena de conexion de Neon.
+
+1. Crear el registro de imagenes:
+
+```bash
+cd infra
+terraform init
+terraform apply -target=aws_ecr_repository.api -var "database_url=x" -var "secret_key=x"
+```
+
+2. Construir y subir la imagen (usar la URL `ecr_repository_url` que devuelve Terraform):
+
+```bash
+aws ecr get-login-password --region eu-west-1 | docker login --username AWS --password-stdin <ecr_repository_url>
+docker build --provenance=false -f backend/Dockerfile.lambda -t <ecr_repository_url>:latest backend
+docker push <ecr_repository_url>:latest
+```
+
+3. Crear la funcion y su URL:
+
+```bash
+cd infra
+terraform apply -var "database_url=postgresql+asyncpg://..." -var "secret_key=<valor largo aleatorio>" -var "tmdb_api_key=<clave>"
+```
+
+4. Aplicar las migraciones a Neon:
+
+```bash
+cd backend
+DATABASE_URL="postgresql+asyncpg://..." SECRET_KEY=x alembic upgrade head
+```
+
+5. Comprobar `<api_url>/health`. Debe responder `{"status":"ok"}`.
+
+Notas: en Lambda el disco es temporal, asi que las fotos de perfil subidas no se conservan. Para quitar todo: `terraform destroy`.
