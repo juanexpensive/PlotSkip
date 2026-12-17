@@ -80,3 +80,47 @@ Checklist:
 - backend verde antes de push
 - typecheck mobile verde antes de build
 - healthcheck verificado despues del despliegue
+
+## Despliegue en AWS (Lambda + Neon)
+
+El backend se puede desplegar como una funcion Lambda con imagen de contenedor y una URL publica. La base de datos es un Postgres gratuito de Neon. Todo se define en `infra/main.tf`.
+
+Requisitos: cuenta de AWS, AWS CLI con credenciales, Terraform, Docker y una cadena de conexion de Neon. Los comandos se ejecutan desde la raiz del repositorio.
+
+1. Crear el registro de imagenes:
+
+```bash
+terraform -chdir=infra init
+terraform -chdir=infra apply -target=aws_ecr_repository.api -var "database_url=x" -var "secret_key=x"
+```
+
+2. Construir y subir la imagen con una etiqueta nueva en cada despliegue (usar la URL `ecr_repository_url` que devuelve Terraform):
+
+```bash
+TAG=$(git rev-parse --short HEAD)
+aws ecr get-login-password --region eu-west-1 | docker login --username AWS --password-stdin <ecr_repository_url>
+docker build --provenance=false -f backend/Dockerfile.lambda -t <ecr_repository_url>:$TAG backend
+docker push <ecr_repository_url>:$TAG
+```
+
+3. Crear o actualizar la funcion y su URL:
+
+```bash
+terraform -chdir=infra apply -var "image_tag=$TAG" -var "database_url=postgresql+asyncpg://..." -var "secret_key=<valor largo aleatorio>" -var "tmdb_api_key=<clave>" -var "resend_api_key=<clave>"
+```
+
+4. Aplicar las migraciones a Neon:
+
+```bash
+cd backend
+DATABASE_URL="postgresql+asyncpg://..." SECRET_KEY=x alembic upgrade head
+```
+
+5. Comprobar `<api_url>/health`. Debe responder `{"status":"ok"}`.
+
+Limitaciones conocidas:
+- En Lambda el disco es temporal: las fotos de perfil subidas no se conservan y pueden dar 404.
+- Mangum ejecuta el arranque de la app en cada peticion, asi que se abre una conexion nueva a la base de datos cada vez. Funciona, pero es mas lento de lo necesario.
+- Esta ruta se probo en local con el emulador de Lambda, no contra una cuenta real de AWS.
+
+Para quitar todo: `terraform -chdir=infra destroy`.
