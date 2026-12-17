@@ -33,6 +33,12 @@ variable "secret_key" {
   sensitive = true
 }
 
+variable "resend_api_key" {
+  type      = string
+  sensitive = true
+  default   = ""
+}
+
 variable "tmdb_api_key" {
   type      = string
   sensitive = true
@@ -92,10 +98,11 @@ resource "aws_lambda_function" "api" {
 
   environment {
     variables = {
-      DATABASE_URL = var.database_url
-      SECRET_KEY   = var.secret_key
-      TMDB_API_KEY = var.tmdb_api_key
-      UPLOADS_DIR  = "/tmp/uploads"
+      DATABASE_URL   = var.database_url
+      SECRET_KEY     = var.secret_key
+      TMDB_API_KEY   = var.tmdb_api_key
+      RESEND_API_KEY = var.resend_api_key
+      UPLOADS_DIR    = "/tmp/uploads"
     }
   }
 
