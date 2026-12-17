@@ -22,5 +22,5 @@ def test_database_ssl_is_required_unless_disabled():
     from app.infrastructure.database import get_connect_args
 
     assert get_connect_args("postgresql+asyncpg://u:p@host/db") == {"ssl": "require"}
-    assert get_connect_args("postgresql+asyncpg://u:p@host/db?sslmode=disable") == {}
+    assert get_connect_args("postgresql+asyncpg://u:p@host/db?sslmode=disable") == {"ssl": "disable"}
     assert get_connect_args("sqlite+aiosqlite:///:memory:") == {}

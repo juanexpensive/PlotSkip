@@ -29,7 +29,7 @@ def get_connect_args(database_url: str) -> dict[str, str]:
     if not is_asyncpg_url(database_url):
         return {}
     if make_url(database_url).query.get("sslmode") == "disable":
-        return {}
+        return {"ssl": "disable"}
     return {"ssl": "require"}
 
 

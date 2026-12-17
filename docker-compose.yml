@@ -5,8 +5,10 @@ services:
       POSTGRES_USER: plotea
       POSTGRES_PASSWORD: plotea
       POSTGRES_DB: plotea
+    volumes:
+      - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U plotea"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U plotea"]
       interval: 3s
       timeout: 3s
       retries: 10
@@ -18,7 +20,10 @@ services:
       SECRET_KEY: local-development-only-change-me
       TMDB_API_KEY: ${TMDB_API_KEY:-}
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     depends_on:
       db:
         condition: service_healthy
+
+volumes:
+  pgdata:
